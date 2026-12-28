@@ -8,12 +8,15 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dagvev">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <p class="banner" id="demoBanner" hidden>Du ser på eksempeldata. Ingenting her lagres. <button id="demoExit" class="link">Tilbake til mine kart</button></p>
+<div class="banner install" id="installBanner" hidden><button id="installBtn" class="link">Legg Dagvev på hjemskjermen</button><button id="installHide" aria-label="Skjul">×</button></div>
 <div class="app">
   <aside>
     <h1>Dagvev</h1>
@@ -88,6 +91,7 @@
 <dialog id="settings" aria-labelledby="setTitle">
   <h2 id="setTitle">Innstillinger</h2>
   <label>Tema <select id="theme"><option value="light">Lyst</option><option value="dark">Mørkt</option><option value="auto">Følg systemet</option></select></label>
+  <button id="installSet" class="outlined">Legg til på hjemskjermen</button>
   <h3>Dataene dine</h3>
   <p class="hint">Alt ligger bare i denne nettleseren. Sletter du nettleserdata, forsvinner dagene. <span id="backupInfo"></span></p>
   <div class="data">
@@ -98,6 +102,12 @@
   </div>
   <input type="file" id="importFile" accept=".json,application/json" hidden>
   <div class="spread foot"><button id="closeSettings" class="primary push">Ferdig</button></div>
+</dialog>
+<dialog id="installHelp" aria-labelledby="insTitle">
+  <h2 id="insTitle">Legg til på hjemskjermen</h2>
+  <ol id="insSteps"></ol>
+  <p class="hint" id="insNote"></p>
+  <div class="spread foot"><button id="insClose" class="primary push">Ferdig</button></div>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 <script src="logic.js"></script>

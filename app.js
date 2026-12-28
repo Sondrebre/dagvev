@@ -381,6 +381,39 @@
     today = now; render();
   });
 
+  /* Hjemskjerm */
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const HIDE = STORE + '-skjul-installer';
+  let installEvent = null;
+  function installUI(done = standalone) {
+    let hidden = false;
+    try { hidden = !!localStorage.getItem(HIDE); } catch {}
+    $('installBanner').hidden = done || hidden;
+    $('installSet').hidden = done;
+  }
+  async function install() {
+    if (installEvent) {
+      const ev = installEvent;
+      installEvent = null; // kan bare brukes én gang
+      try { await ev.prompt(); return; } catch {} // avvist: vis stegene i stedet
+    }
+    const steps = ios
+      ? ['Åpne denne siden i Safari, hvis du ikke alt er der.', 'Trykk på Del-knappen, firkanten med pil opp. Den kan ligge under de tre prikkene.', 'Rull ned og velg «Legg til på Hjem-skjerm».', 'Trykk «Legg til».']
+      : ['Åpne denne siden i Chrome, hvis du ikke alt er der.', 'Trykk på menyen med tre prikker.', 'Velg «Legg til på startskjermen» eller «Installer».'];
+    $('insSteps').replaceChildren(...steps.map(t => el('li', { textContent: t })));
+    const filled = !demo && state.tables.some(t => Object.keys(t.days).length);
+    $('insNote').textContent = ios && filled ? 'Har du alt fylt ut dager her? Last ned en sikkerhetskopi i innstillingene først, og hent den inn når du har åpnet appen fra ikonet. iPhone lagrer dataene hver for seg.' : 'Åpne alltid appen fra ikonet etterpå.';
+    $('settings').close();
+    $('installHelp').showModal();
+  }
+  addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); installEvent = ev; });
+  addEventListener('appinstalled', () => { installUI(true); toast('Dagvev ligger nå på hjemskjermen.'); });
+  $('installBtn').onclick = $('installSet').onclick = install;
+  $('installHide').onclick = () => { try { localStorage.setItem(HIDE, '1'); } catch {} $('installBanner').hidden = true; };
+  $('insClose').onclick = () => $('installHelp').close();
+  installUI();
+
   render();
   remindBackup();
   if (state.tables.some(t => Object.keys(t.days).length)) keepData();
