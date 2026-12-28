@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dagvev</title>
+<meta name="description" content="Året ditt, én dag om gangen.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Dagvev">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p class="banner" id="demoBanner" hidden>Du ser på eksempeldata. Ingenting her lagres. <button id="demoExit" class="link">Tilbake til mine kart</button></p>
+<div class="app">
+  <aside>
+    <h1>Dagvev</h1>
+    <nav id="tableList" aria-label="Kart"></nav>
+    <select id="tableSelect" aria-label="Velg kart"></select>
+    <button id="newTable">+ Nytt kart</button>
+    <button id="settingsBtn">Innstillinger</button>
+  </aside>
+
+  <main>
+    <header>
+      <h2 id="tableName"></h2>
+      <button id="editTable">Rediger kart</button>
+      <div class="year">
+        <button id="prevYear" aria-label="Forrige år">‹</button>
+        <strong id="yearLabel" aria-live="polite"></strong>
+        <button id="nextYear" aria-label="Neste år">›</button>
+        <button id="todayBtn">I dag</button>
+      </div>
+    </header>
+    <div id="grid"></div>
+    <ul id="legend" class="legend" aria-label="Fargekoder"></ul>
+    <div class="find"><input id="search" type="search" placeholder="Søk i notater, merker og farger" aria-label="Søk i notater, merker og farger"><output id="hits"></output></div>
+    <p id="empty" class="hint" hidden>Trykk på en firkant og velg en farge. <button id="demoBtn" class="link">Se et eksempel først</button></p>
+    <section id="insights" class="insights" aria-label="Oversikt"></section>
+  </main>
+
+  <div class="backdrop" id="backdrop"></div>
+  <section class="day" id="day" tabindex="-1" aria-labelledby="dayTitle">
+    <div class="spread">
+      <button id="prevDay" aria-label="Dagen før">‹</button>
+      <h2 id="dayTitle"></h2>
+      <button id="nextDay" aria-label="Dagen etter">›</button>
+    </div>
+    <div class="codes" id="codes" role="group" aria-label="Velg farge"></div>
+    <label for="note">Notat</label>
+    <textarea id="note" rows="4"></textarea>
+    <h3>Merker</h3>
+    <div class="tags" id="tags"></div>
+    <form id="tagForm"><input id="newTag" maxlength="30" placeholder="Nytt merke" aria-label="Nytt merke"><button>Legg til</button></form>
+    <div id="others"></div>
+    <p class="hint" id="lastYear" hidden></p>
+    <div class="spread foot"><button id="clearDay">Tøm dagen</button><button id="closeDay" class="primary">Ferdig</button></div>
+  </section>
+</div>
+
+<nav class="bottombar" aria-label="Snarveier">
+  <button id="mNew">+ Nytt kart</button>
+  <button id="mToday" class="primary">Fyll ut i dag</button>
+  <button id="mSettings">Innstillinger</button>
+</nav>
+
+<dialog id="editor" aria-labelledby="edTitle">
+  <form id="edForm">
+    <h2 id="edTitle"></h2>
+    <label id="tplRow">Hva vil du følge? <select id="edTpl"></select></label>
+    <label>Navn <input id="edName" maxlength="40" required placeholder="For eksempel Søvn"></label>
+    <label>Kategori <input id="edCat" maxlength="40" list="cats" placeholder="Valgfritt, for eksempel Helse"></label>
+    <datalist id="cats"></datalist>
+    <h3>Farger og betydning</h3>
+    <ol id="edCodes"></ol>
+    <button type="button" id="addCode">+ Ny farge</button>
+    <div id="edTagBox"><h3>Merker</h3><div class="tags" id="edTags"></div></div>
+    <div class="spread foot">
+      <button type="button" id="delTable" class="danger">Slett kart</button>
+      <span class="push"><button type="button" id="edCancel">Avbryt</button> <button class="primary">Lagre</button></span>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="settings" aria-labelledby="setTitle">
+  <h2 id="setTitle">Innstillinger</h2>
+  <label>Tema <select id="theme"><option value="auto">Følg systemet</option><option value="light">Lyst</option><option value="dark">Mørkt</option></select></label>
+  <h3>Dataene dine</h3>
+  <p class="hint">Alt ligger bare i denne nettleseren. Sletter du nettleserdata, forsvinner dagene. <span id="backupInfo"></span></p>
+  <div class="data">
+    <button id="exportJson">Last ned sikkerhetskopi</button>
+    <button id="importBtn">Hent inn kopi</button>
+    <button id="exportPng">Lagre året som bilde</button>
+    <button id="wipe" class="danger">Slett alt</button>
+  </div>
+  <input type="file" id="importFile" accept=".json,application/json" hidden>
+  <div class="spread foot"><button id="closeSettings" class="primary push">Ferdig</button></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
