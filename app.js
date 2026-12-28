@@ -197,8 +197,11 @@
   }
 
   /* Rediger tabell: alt skjer i et utkast til man trykker Lagre */
-  let draft, editing;
-  function openEditor(t) {
+  let draft, editing, replacing;
+  function openEditor(t, replace = null) {
+    replacing = replace;
+    $('edInfo').hidden = !replace;
+    if (replace) $('edInfo').textContent = `Du trenger minst ett kart. Når du lagrer det nye, slettes «${replace.name}».`;
     editing = t;
     const tpl = Object.keys(L.TEMPLATES).find(n => !state.tables.some(x => x.name === n)) || ''; // første forslag som ikke er i bruk
     draft = t ? structuredClone({ name: t.name, category: t.category, codes: t.codes, tags: t.tags }) : L.newTable(tpl, tpl);
@@ -206,7 +209,7 @@
     $('edName').value = draft.name; $('edCat').value = draft.category;
     $('cats').replaceChildren(...groups().filter(([c]) => c).map(([c]) => new Option(c, c)));
     $('tplRow').hidden = !!t; $('edTpl').value = tpl;
-    $('delTable').hidden = !t || state.tables.length < 2;
+    $('delTable').hidden = !t;
     if (!draft.codes.length) addCode();
     renderDraft();
     $('editor').showModal();
@@ -241,12 +244,22 @@
     Object.assign(draft, { name: $('edName').value.trim(), category: $('edCat').value.trim() });
     draft.codes.forEach(c => { c.name = c.name.trim(); });
     if (editing) state.tables[state.tables.findIndex(t => t.id === editing.id)] = L.applyEdit(editing, draft);
-    else { state.tables.push(draft); state.active = draft.id; $('search').value = ''; }
+    else {
+      const add = () => { state.tables.push(draft); state.active = draft.id; $('search').value = ''; };
+      if (replacing) {
+        const old = replacing;
+        $('editor').close();
+        return undoable(`«${old.name}» er slettet.`, () => { add(); state.tables = state.tables.filter(t => t.id !== old.id); });
+      }
+      add();
+    }
     save(); render(); $('editor').close();
   };
   $('delTable').onclick = () => {
-    const id = editing.id, name = editing.name;
+    const t = editing, { id, name } = t, n = Object.keys(t.days).length;
+    if (n && !confirm(`Slette «${name}»? ${days(n)} med farger og notater forsvinner.`)) return;
     $('editor').close();
+    if (state.tables.length < 2) return openEditor(null, t);
     undoable(`«${name}» er slettet.`, () => { state.tables = state.tables.filter(t => t.id !== id); state.active = state.tables[0].id; });
   };
 

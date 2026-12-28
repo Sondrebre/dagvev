@@ -26,7 +26,7 @@
   <main>
     <header>
       <h2 id="tableName"></h2>
-      <button id="editTable">Rediger kart</button>
+      <button id="editTable">Rediger eller slett</button>
       <div class="year">
         <button id="prevYear" aria-label="Forrige år">‹</button>
         <strong id="yearLabel" aria-live="polite"></strong>
@@ -69,6 +69,7 @@
 <dialog id="editor" aria-labelledby="edTitle">
   <form id="edForm">
     <h2 id="edTitle"></h2>
+    <p id="edInfo" class="hint" hidden></p>
     <label id="tplRow">Hva vil du følge? <select id="edTpl"></select></label>
     <label>Navn <input id="edName" maxlength="40" required placeholder="For eksempel Søvn"></label>
     <label>Kategori <input id="edCat" maxlength="40" list="cats" placeholder="Valgfritt, for eksempel Helse"></label>
