@@ -32,7 +32,7 @@
   });
   function blank() {
     const t = newTable('Humør', 'Humør');
-    return { version: 2, theme: 'auto', active: t.id, tables: [t] };
+    return { version: 3, theme: 'light', active: t.id, tables: [t] };
   }
 
   // Første versjon hadde én tabell med humør 1–5.
@@ -73,7 +73,9 @@
       tables.push({ id, name: str(t.name, 40) || 'Uten navn', category: str(t.category, 40), tags: cleanTags(t.tags), codes, days });
     }
     if (!tables.length) throw new Error('Filen har ingen tabeller');
-    return { version: 2, theme: ['auto', 'light', 'dark'].includes(raw.theme) ? raw.theme : 'auto', active: seen.has(raw.active) ? raw.active : tables[0].id, tables };
+    // Før versjon 3 var «følg systemet» standard. Nå er det lyst, med mindre man velger noe annet.
+    const theme = ['light', 'dark'].includes(raw.theme) || (raw.theme === 'auto' && raw.version >= 3) ? raw.theme : 'light';
+    return { version: 3, theme, active: seen.has(raw.active) ? raw.active : tables[0].id, tables };
   }
 
   // Samme tabell slås sammen dag for dag. Filen vinner ved konflikt, men ingen farger i bruk forsvinner.
@@ -147,7 +149,7 @@
       return t;
     };
     const tables = [mk('Humør', 'Meg', [.13, .32, .3, .17, .08], ['venner', 'familie', 'jobb', 'natur']), mk('Søvn', 'Helse', [.25, .45, .22, .08], []), mk('Trening', 'Helse', [.18, .27, .55], ['styrke', 'løping'])];
-    return { version: 2, theme: 'auto', active: tables[0].id, tables };
+    return { version: 3, theme: 'light', active: tables[0].id, tables };
   }
 
   const api = { TEMPLATES, MIN, MAX, key, localKey, daysIn, toUTC, addDays, weekday, validKey, uid, blank, newTable, cleanTag, normalize, merge, applyEdit, isEmpty, streaks, insights, matches, demo };

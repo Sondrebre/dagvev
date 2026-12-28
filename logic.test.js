@@ -38,3 +38,8 @@ test('fordeling og søk', () => {
   a.deepEqual(r.counts, [1, 1]); a.deepEqual(r.months[0], [1, 0]); a.deepEqual(r.tags, [{ name: 'tur', counts: [1, 0] }]);
   a.ok(L.matches(t, t.days['2026-02-01'], 'regn')); a.ok(L.matches(t, t.days['2026-01-05'], 'bra')); a.ok(!L.matches(t, undefined, 'x'));
 });
+test('lyst tema er standard, men eget valg beholdes', () => {
+  const s = L.blank(); a.equal(s.theme, 'light');
+  const theme = (version, theme) => L.normalize({ ...s, version, theme }).theme;
+  a.equal(theme(2, 'auto'), 'light'); a.equal(theme(2, 'dark'), 'dark'); a.equal(theme(3, 'auto'), 'auto');
+});
